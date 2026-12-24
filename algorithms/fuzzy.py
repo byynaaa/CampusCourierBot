@@ -1,9 +1,27 @@
 
+# =====================================
+# CAMPUS DELIVERY BOT
+# FUZZY LOGIC
+# =====================================
+
+# Input:
+# 1. Urgensi paket
+# 2. Kepadatan area
+#
+# Output:
+# Prioritas pengiriman
+
+
+# =====================================
+# MEMBERSHIP FUNCTIONS
+# =====================================
+
 def membership_low(value):
     if value <= 0:
         return 1
     elif value >= 50:
         return 0
+
     return (50 - value) / 50
 
 
@@ -12,6 +30,7 @@ def membership_medium(value):
         return 0
     elif value <= 50:
         return value / 50
+
     return (100 - value) / 50
 
 
@@ -20,48 +39,70 @@ def membership_high(value):
         return 0
     elif value >= 100:
         return 1
+
     return (value - 50) / 50
 
 
-def fuzzy_priority(interest, crowd):
-    # Derajat keanggotaan input minat
-    interest_levels = {
-        "rendah": membership_low(interest),
-        "sedang": membership_medium(interest),
-        "tinggi": membership_high(interest)
+# =====================================
+# FUZZY PRIORITY CALCULATION
+# =====================================
+
+def fuzzy_priority(urgency, congestion):
+
+    # Pastikan nilai input berada di antara 0-100
+    if not 0 <= urgency <= 100:
+        raise ValueError("Urgensi harus berada pada rentang 0-100")
+
+    if not 0 <= congestion <= 100:
+        raise ValueError("Kepadatan harus berada pada rentang 0-100")
+
+    # Derajat keanggotaan urgensi
+    urgency_levels = {
+        "rendah": membership_low(urgency),
+        "sedang": membership_medium(urgency),
+        "tinggi": membership_high(urgency)
     }
 
-    # Derajat keanggotaan input keramaian
-    crowd_levels = {
-        "rendah": membership_low(crowd),
-        "sedang": membership_medium(crowd),
-        "tinggi": membership_high(crowd)
+    # Derajat keanggotaan kepadatan
+    congestion_levels = {
+        "rendah": membership_low(congestion),
+        "sedang": membership_medium(congestion),
+        "tinggi": membership_high(congestion)
     }
 
-    # Sembilan aturan fuzzy
+    # =================================
+    # FUZZY RULES (9 RULES)
+    # =================================
+
     rules = {
         ("tinggi", "rendah"): "tinggi",
         ("tinggi", "sedang"): "tinggi",
         ("tinggi", "tinggi"): "sedang",
+
         ("sedang", "rendah"): "tinggi",
         ("sedang", "sedang"): "sedang",
         ("sedang", "tinggi"): "rendah",
+
         ("rendah", "rendah"): "sedang",
         ("rendah", "sedang"): "rendah",
         ("rendah", "tinggi"): "rendah"
     }
 
-    # Menghitung hasil inferensi fuzzy
+    # =================================
+    # RULE INFERENCE
+    # =================================
+
     output_levels = {
         "rendah": 0,
         "sedang": 0,
         "tinggi": 0
     }
 
-    for (interest_name, crowd_name), result in rules.items():
+    for (urgency_name, congestion_name), result in rules.items():
+
         strength = min(
-            interest_levels[interest_name],
-            crowd_levels[crowd_name]
+            urgency_levels[urgency_name],
+            congestion_levels[congestion_name]
         )
 
         output_levels[result] = max(
@@ -69,11 +110,16 @@ def fuzzy_priority(interest, crowd):
             strength
         )
 
-    # Defuzzifikasi menggunakan metode centroid
+    # =================================
+    # DEFUZZIFICATION
+    # Centroid Method
+    # =================================
+
     numerator = 0
     denominator = 0
 
     for value in range(101):
+
         low = membership_low(value)
         medium = membership_medium(value)
         high = membership_high(value)

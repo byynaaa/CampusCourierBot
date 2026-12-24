@@ -1,49 +1,90 @@
 
-# Ukuran peta kampus
-MAP_SIZE = 15
+# =====================================
+# CAMPUS COURIER BOT
+# LOAD ENVIRONMENT CONFIGURATION
+# =====================================
 
-# Titik awal agen
-START = (14, 0)
+import json
+from pathlib import Path
 
-# Daftar lokasi tujuan
+
+# Membaca file konfigurasi
+CONFIG_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "docs"
+    / "config.json"
+)
+
+with CONFIG_PATH.open("r", encoding="utf-8") as file:
+    CONFIG = json.load(file)
+
+
+# =====================================
+# MAP CONFIGURATION
+# =====================================
+
+MAP_SIZE = CONFIG["map_size"]
+
+START_NAME = CONFIG["start"]["name"]
+START = tuple(CONFIG["start"]["position"])
+
+
+# =====================================
+# DELIVERY DESTINATIONS
+# =====================================
+
 DESTINATIONS = {
-    "Perpustakaan TelU": (2, 2),
-    "SWK Ketintang": (3, 11),
-    "Aula Utama TelU": (7, 3),
-    "Laboratorium Fakultas": (9, 11),
-    "Taman Kampus": (1, 7)
+    item["name"]: tuple(item["position"])
+    for item in CONFIG["destinations"]
 }
 
-# Lokasi yang tidak bisa dilewati
+
+# =====================================
+# PACKAGE DATA
+# =====================================
+
+DESTINATION_DATA = {
+    item["name"]: {
+        **item["package"],
+        "delivered": False
+    }
+    for item in CONFIG["destinations"]
+}
+
+
+# =====================================
+# OBSTACLES
+# =====================================
+
 OBSTACLES = {
-    (4, 4), (4, 5), (4, 6),
-    (5, 6), (6, 6),
-    (8, 2), (8, 3), (8, 4),
-    (10, 8), (10, 9), (10, 10),
-    (11, 3), (12, 3)
+    tuple(position)
+    for position in CONFIG["obstacles"]
 }
 
-# Jenis biaya perjalanan
-TERRAIN_COSTS = {
-    "rendah": 1,
-    "sedang": 3,
-    "tinggi": 5
-}
 
-# Lokasi dengan biaya perjalanan sedang
+# =====================================
+# TERRAIN COST
+# =====================================
+
+TERRAIN_COSTS = CONFIG["terrain_costs"]
+
 MEDIUM_TERRAIN = {
-    (2, 5), (2, 6), (3, 6),
-    (6, 8), (6, 9), (7, 9),
-    (9, 5), (9, 6), (12, 8)
+    tuple(position)
+    for position in CONFIG["medium_terrain"]
 }
 
-# Lokasi dengan biaya perjalanan tinggi
 HIGH_TERRAIN = {
-    (1, 3), (1, 4), (5, 10),
-    (6, 10), (7, 10), (13, 5)
+    tuple(position)
+    for position in CONFIG["high_terrain"]
 }
+
+
+# =====================================
+# COST CALCULATION
+# =====================================
 
 def get_cell_cost(position):
+
     if position in OBSTACLES:
         return None
 
@@ -57,6 +98,7 @@ def get_cell_cost(position):
 
 
 def calculate_path_cost(path):
+
     if path is None:
         return 0
 
@@ -66,27 +108,3 @@ def calculate_path_cost(path):
         total_cost += get_cell_cost(position)
 
     return total_cost
-
-# Data minat dan keramaian setiap destinasi
-DESTINATION_DATA = {
-    "Perpustakaan TelU": {
-        "interest": 90,
-        "crowd": 30
-    },
-    "SWK Ketintang": {
-        "interest": 80,
-        "crowd": 85
-    },
-    "Aula Utama TelU": {
-        "interest": 70,
-        "crowd": 40
-    },
-    "Laboratorium Fakultas": {
-        "interest": 60,
-        "crowd": 50
-    },
-    "Taman Kampus": {
-    "interest": 10,
-    "crowd": 95
-    }
-}

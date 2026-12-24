@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Campus Courier Bot</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="game-container">
+
+        <!-- HEADER -->
+        <header class="game-header">
+
+            <div>
+                <h1>CAMPUS COURIER BOT</h1>
+                <p>Priority-Based Autonomous Package Delivery System</p>
+            </div>
+
+            <div class="game-status">
+                <span class="status-dot"></span>
+                SYSTEM READY
+            </div>
+
+        </header>
+
+
+        <main class="game-layout">
+
+            <!-- GAME MAP -->
+            <section class="map-section">
+
+                <div class="map-header">
+                    <h2>Delivery Environment</h2>
+                    <span>15 × 15 Grid Map</span>
+                </div>
+
+                <div class="game-screen">
+
+                    <canvas
+                        id="gameCanvas"
+                        width="750"
+                        height="750">
+                    </canvas>
+
+                </div>
+
+                <div class="map-legend">
+                    <span>🤖 Delivery Robot</span>
+                    <span>📦 Delivery Location</span>
+                    <span>🏠 Depot</span>
+                    <span>🌳 Obstacle</span>
+                    <span>🟡 Route</span>
+                </div>
+
+                <p class="map-instruction">
+                    Click a delivery building to configure its package
+                </p>
+
+            </section>
+
+
+            <!-- CONTROL PANEL -->
+            <aside class="control-panel">
+
+                <h2>Delivery Control</h2>
+
+                <!-- ALGORITHM -->
+                <div class="control-group">
+
+                    <label for="algorithmSelect">
+                        Search Algorithm
+                    </label>
+
+                    <select id="algorithmSelect">
+
+                        <option value="bfs">
+                            Breadth First Search (BFS)
+                        </option>
+
+                        <option value="dfs">
+                            Depth First Search (DFS)
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- LOCATION SETTINGS -->
+                <section class="location-settings">
+
+                    <div class="section-heading">
+                        <h3>Package Settings</h3>
+                        <span id="packageStatus">Not Selected</span>
+                    </div>
+
+                    <div id="emptyLocation">
+                        <p>
+                            Select a delivery location on the map
+                            to configure its package
+                        </p>
+                    </div>
+
+                    <div id="locationDetails" hidden>
+
+                        <h3 id="selectedLocationName">
+                            Delivery Location
+                        </h3>
+
+                        <p id="selectedPackageId">
+                            Package ID
+                        </p>
+
+                        <!-- URGENCY -->
+                        <div class="control-group">
+
+                            <label for="urgencyInput">
+                                Package Urgency
+
+                                <strong id="urgencyValue">
+                                    50
+                                </strong>
+
+                            </label>
+
+                            <input
+                                type="range"
+                                id="urgencyInput"
+                                min="0"
+                                max="100"
+                                value="50">
+
+                            <div class="range-labels">
+                                <span>Low</span>
+                                <span>High</span>
+                            </div>
+
+                        </div>
+
+
+                        <!-- CONGESTION -->
+                        <div class="control-group">
+
+                            <label for="congestionInput">
+                                Area Congestion
+
+                                <strong id="congestionValue">
+                                    50
+                                </strong>
+
+                            </label>
+
+                            <input
+                                type="range"
+                                id="congestionInput"
+                                min="0"
+                                max="100"
+                                value="50">
+
+                            <div class="range-labels">
+                                <span>Low</span>
+                                <span>High</span>
+                            </div>
+
+                        </div>
+
+
+                        <!-- FUZZY RESULT -->
+                        <div class="priority-result">
+
+                            <span>Fuzzy Priority Score</span>
+
+                            <strong id="priorityScore">
+                                --
+                            </strong>
+
+                            <p id="priorityCategory">
+                                Waiting for calculation
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- DESTINATION LIST -->
+                <section class="destination-section">
+
+                    <h3>Delivery Locations</h3>
+
+                    <ol id="priorityList">
+                        <li>Waiting for package configuration</li>
+                    </ol>
+
+                </section>
+
+
+                <!-- BUTTONS -->
+                <div class="action-buttons">
+
+                    <button id="startButton">
+                        ▶ START DELIVERY
+                    </button>
+
+                    <button
+                        id="resetButton"
+                        class="reset-button">
+                        ↻ RESET DELIVERY
+                    </button>
+
+                </div>
+
+
+                <!-- JOURNEY INFORMATION -->
+                <section class="metrics-section">
+
+                    <h3>Delivery Information</h3>
+
+                    <div class="metric">
+                        <span>Current Destination</span>
+                        <strong id="currentDestination">-</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Delivered Packages</span>
+                        <strong id="deliveredPackages">0 / 5</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Total Steps</span>
+                        <strong id="totalSteps">0</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Total Path Cost</span>
+                        <strong id="totalCost">0</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Explored Nodes</span>
+                        <strong id="exploredNodes">0</strong>
+                    </div>
+
+                    <div class="metric">
+                        <span>Execution Time</span>
+                        <strong id="executionTime">0 ms</strong>
+                    </div>
+
+                </section>
+
+            </aside>
+
+        </main>
+
+
+        <footer>
+            CAMPUS COURIER BOT · AI PRACTICUM PROJECT
+        </footer>
+
+    </div>
+
+
+    <!-- Compatibility elements for the previous game.js.
+         These will be removed when we replace game.js. -->
+    <div hidden>
+        <input id="interestInput" type="range" value="70">
+        <input id="crowdInput" type="range" value="40">
+        <span id="interestValue">70</span>
+        <span id="crowdValue">40</span>
+    </div>
+
+
+    <script src="game.js"></script>
+
+</body>
+
+</html>
