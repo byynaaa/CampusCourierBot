@@ -301,9 +301,7 @@ Tambahkan referensi yang digunakan selama proses pengembangan proyek, khususnya 
 
 ## 12. Pernyataan Penggunaan AI
 
-Penggunaan AI dalam pengembangan proyek ini ditujukan untuk membantu proses pembelajaran, proses debugging, penjelasan kode, serta panduan implementasi sistem
-
-Kode program dan seluruh fungsionalitas yang dikembangkan tetap perlu ditinjau dan dipahami oleh mahasiswa agar setiap bagian implementasi dapat dijelaskan dan didemonstrasikan secara mandiri
+Dalam penyusunan proyek Campus Courier Bot, ChatGPT digunakan sebagai alat bantu berbasis kecerdasan buatan (AI) untuk memahami konsep algoritma, membantu penulisan kode program, serta mengidentifikasi dan memperbaiki kendala yang ditemukan selama proses debugging
 
 ---
 
